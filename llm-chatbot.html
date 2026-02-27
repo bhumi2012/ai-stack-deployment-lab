@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="chat-container" style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; height: 85vh;">
+    <h2 style="color: white; margin-bottom: 5px;">Ollama AI Console</h2>
+    <div class="model-badge" style="background: #2f3336; padding: 5px 15px; border-radius: 20px; color: #1da1f2; display: inline-block; margin-bottom: 15px; width: fit-content;">
+        Active Model: <strong>Llama3.2:1b</strong>
+    </div>
+
+    <div id="chat-window" class="chat-window" style="flex-grow: 1; background: #192734; border: 1px solid #38444d; padding: 20px; overflow-y: auto; overflow-x: hidden; border-radius: 8px; display: flex; flex-direction: column;">
+        <div class="bot-msg" style="color: #1da1f2; margin-bottom: 15px;"><strong>AI:</strong> Hello! How can I help you today?</div>
+    </div>
+
+    
+
+    <div class="input-area" style="display: flex; gap: 10px; background: #192734; padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px solid #38444d;">
+        <input type="text" id="user-input" style="flex: 1; padding: 12px; background: transparent; border: 1px solid #38444d; color: white; border-radius: 4px;" placeholder="Ask anything...">
+        <button onclick="sendMessage()" style="background: #1da1f2; color: white; border: none; padding: 10px 25px; border-radius: 4px; cursor: pointer; font-weight: bold;">Send</button>
+    </div>
+</div>
+
+<script>
+async function sendMessage() {
+    const input = document.getElementById('user-input');
+    const chatWindow = document.getElementById('chat-window');
+    const query = input.value;
+    
+    if (!query) return;
+
+    // Display user message
+    chatWindow.innerHTML += `<div class="user-msg" style="color: #ffffff; margin-top: 15px; border-top: 1px solid #2f3336; padding-top: 10px;"><strong>You:</strong> ${query}</div>`;
+    input.value = ''; 
+    
+    // Auto-scroll while waiting
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+
+    try {
+        const response = await fetch('/ask-ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: query })
+        });
+        
+        const data = await response.json();
+
+        // Display the AI response
+        chatWindow.innerHTML += `<div class="bot-msg" style="color: #1da1f2; margin-top: 10px;"><strong>AI:</strong> ${data.response}</div>`;
+        
+        // Final Auto-scroll
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    } catch (error) {
+        chatWindow.innerHTML += `<div class="error-msg" style="color: #ef4444; margin-top: 10px;">Error: Could not connect to server.</div>`;
+    }
+}
+
+// Allow pressing "Enter" to send
+document.getElementById('user-input').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+        sendMessage();
+    }
+});
+</script>
+
+<style>
+/* Custom Scrollbar for the Chat Window */
+#chat-window::-webkit-scrollbar {
+    width: 6px;
+}
+#chat-window::-webkit-scrollbar-thumb {
+    background-color: #38444d;
+    border-radius: 10px;
+}
+/* Ensure text wraps properly and doesn't break the layout */
+.bot-msg, .user-msg {
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+</style>
+{% endblock %}

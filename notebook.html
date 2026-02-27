@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://unpkg.com/@dotlottie/player-component@latest/dist/dotlottie-player.mjs" type="module"></script>
+
+<div class="notebook-wrapper">
+    
+    <div class="column editor-column">
+        <div class="pane-header">
+            <h2 style="margin: 0; color: white;">Research Notes</h2>
+            <button onclick="document.getElementById('file-bridge').click()" class="action-btn">
+                📎 Attach File
+            </button>
+            <input type="file" id="file-bridge" style="display: none;" onchange="handleFileSelect(this)">
+        </div>
+
+        <div id="note-input" contenteditable="true" 
+             class="writing-area"
+             placeholder="Paste research data or attach files..."></div>
+        
+        <button onclick="analyzeNotes()" class="analyze-btn">
+            Analyze with Llama AI
+        </button>
+    </div>
+
+    <div id="insights-panel" class="column insights-column">
+        <div class="pane-header">
+            <h3 style="margin: 0; color: #8899a6;">AI Insights</h3>
+            <button onclick="toggleMaximize()" id="max-btn" class="maximize-btn">
+                ⛶ Maximize
+            </button>
+        </div>
+        <hr class="divider">
+        
+        <div id="loader" style="display: none; text-align: center; margin-bottom: 20px;">
+            <dotlottie-player src="https://lottie.host/7e600570-3621-4f9e-bd9d-51368b5a766a/8V0vS9V9Xo.json" 
+                background="transparent" speed="1" style="width: 150px; height: 150px; margin: 0 auto;" loop autoplay>
+            </dotlottie-player>
+            <p style="color: #1da1f2; font-weight: bold;">Llama is thinking...</p>
+        </div>
+
+        <div id="ai-summary" class="results-area">
+            Paste some content and click "Analyze" to see the magic.
+        </div>
+    </div>
+</div>
+
+<style>
+/* Layout Containers */
+.notebook-wrapper {
+    display: flex;
+    gap: 20px;
+    height: 85vh;
+    padding: 10px;
+    transition: all 0.3s ease;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #38444d;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.editor-column { flex: 1; }
+.insights-column { flex: 0.8; background: #212f3d; transition: all 0.3s ease; }
+
+/* UI Elements */
+.pane-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.writing-area {
+    flex: 1;
+    background: #192734;
+    color: white;
+    border: 1px solid #38444d;
+    padding: 20px;
+    border-radius: 8px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    font-size: 15px;
+    outline: none;
+}
+
+.results-area {
+    color: #f1f1f1;
+    line-height: 1.6;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.divider { border: 0; border-top: 1px solid #38444d; margin-bottom: 15px; }
+
+/* Buttons */
+.action-btn { background: #2f3336; color: #1da1f2; border: 1px solid #38444d; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+.analyze-btn { margin-top: 15px; background: #1da1f2; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; }
+.maximize-btn { background: transparent; border: 1px solid #38444d; color: #8899a6; cursor: pointer; border-radius: 4px; padding: 4px 10px; font-size: 12px; z-index: 2100; }
+
+/* Maximize State (Gradio Style) */
+.full-screen-insight {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 2000 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background: #15202b !important;
+}
+
+/* Fix for the Close button visibility */
+.full-screen-insight .maximize-btn {
+    position: absolute;
+    top: 20px;
+    right: 40px; /* Shifted slightly left for scrollbar clearance */
+    padding: 10px 20px;
+    font-size: 14px;
+    background: #192734;
+    border: 1px solid #ef4444;
+}
+
+.full-screen-insight .pane-header {
+    padding: 20px 40px;
+}
+
+.full-screen-insight .results-area {
+    max-width: 900px;
+    margin: 0 auto;
+    font-size: 18px;
+    padding: 40px;
+}
+
+/* Placeholder Fix */
+[contenteditable]:empty:before { content: attr(placeholder); color: #5b7083; cursor: text; }
+</style>
+
+<script>
+// Maximize Toggle Logic
+function toggleMaximize() {
+    const panel = document.getElementById('insights-panel');
+    const btn = document.getElementById('max-btn');
+    panel.classList.toggle('full-screen-insight');
+    
+    if (panel.classList.contains('full-screen-insight')) {
+        btn.innerHTML = '✕ Close';
+        btn.style.color = '#ef4444';
+        btn.style.background = '#192734'; 
+    } else {
+        btn.innerHTML = '⛶ Maximize';
+        btn.style.color = '#8899a6';
+        btn.style.background = 'transparent';
+        btn.style.position = 'static';
+    }
+}
+
+// File and AI Processing Logic
+async function handleFileSelect(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const noteInput = document.getElementById('note-input');
+
+    if (file.type === "application/pdf") {
+        const formData = new FormData();
+        formData.append('file', file);
+        noteInput.innerText += `\n\n[Reading PDF: ${file.name}...]\n`;
+
+        try {
+            const res = await fetch('/upload-pdf', { method: 'POST', body: formData });
+            const data = await res.json();
+            noteInput.innerText += `\n--- [PDF CONTENT: ${file.name}] ---\n${data.content}\n`;
+        } catch (error) {
+            alert("Error reading PDF. Make sure your Flask server is running.");
+        }
+    } 
+    else if (file.type.startsWith('text/') || file.name.endsWith('.md')) {
+        const text = await file.text();
+        noteInput.innerText += `\n\n--- [FILE: ${file.name}] ---\n${text}\n`;
+    } 
+    else {
+        alert("Only .pdf, .txt, or .md files are supported.");
+    }
+    input.value = '';
+}
+
+async function analyzeNotes() {
+    const noteInput = document.getElementById('note-input');
+    const aiSummary = document.getElementById('ai-summary');
+    const loader = document.getElementById('loader');
+    const noteContent = noteInput.innerText;
+
+    if (!noteContent.trim()) return;
+
+    loader.style.display = 'block';
+    aiSummary.style.opacity = '0.4';
+
+    try {
+        const response = await fetch('/process-note', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ note: noteContent })
+        });
+        const data = await response.json();
+        
+        loader.style.display = 'none';
+        aiSummary.style.opacity = '1';
+        aiSummary.innerHTML = marked.parse(data.summary); 
+    } catch (error) {
+        loader.style.display = 'none';
+        aiSummary.innerHTML = `<span style="color: #ef4444;">Error: Check if Ollama is running.</span>`;
+    }
+}
+</script>
+{% endblock %}

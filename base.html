@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Technical Portfolio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dark-theme">
+    <header class="top-nav">
+        <div class="logo">TechincalPortfolio</div>
+    </header>
+
+    <div class="wrapper">
+        <nav class="sidebar">
+            <h3>Projects</h3>
+            <ul>
+                <li><a href="/dns-management">DNS Management</a></li>
+
+                <li><a href="/project/nginx">Nginx Proxy</a></li>
+
+                <li class="dropdown">
+                    <span class="dropdown-title">Docker Orchestration ▾</span>
+                    <ul class="submenu">
+                        <li><a href="/project/docker">Documentation (MD)</a></li>
+                        <li><a href="/docker-dashboard">Live Dashboard</a></li>
+                    </ul>
+                </li>
+
+                <li><a href="/project/step-ca">Step-CA & SSL</a></li>
+
+                <li class="dropdown">
+                    <span class="dropdown-title">LLM ▾</span>
+                    <ul class="submenu">
+                        <li><a href="/llm-chatbot">Live Chat </a></li>
+                        <li><a href="/notebook">Open Notebook AI</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="content-area">
+            {% block content %}
+            <div class="markdown-body">
+                {{ content | safe }}
+            </div>
+            {% endblock %}
+        </main>
+    </div>
+  
+    
+</body>
+
+</html>

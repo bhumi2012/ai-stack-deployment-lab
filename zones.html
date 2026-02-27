@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 style="color:white;">DNS Zones</h2>
+
+<table style="width:100%; border-collapse: collapse; color:white;">
+  <tr style="background:#212f3d;">
+    <th>Zone Name</th>
+    <th>Type</th>
+    <th>Status</th>
+    <th>DNSSEC</th>
+    <th>Internal</th>
+    <th>Last Modified</th>
+    <th>Actions</th>
+  </tr>
+
+  {% for z in zones %}
+  <tr style="border-bottom:1px solid #38444d;">
+    <td>{{ z.name }}</td>
+    <td>{{ z.type }}</td>
+
+    <td
+    {% if z.status == 'Disabled' %}
+        style="color:red;"
+    {% else %}
+        style="color:#10b981;"
+    {% endif %}
+    >
+        {{ z.status }}
+    </td>
+
+    <td>{{ z.dnssec }}</td>
+    <td>{{ z.internal }}</td>
+    <td>{{ z.last_modified }}</td>
+
+    <td>
+      <a href="/dns-management/records/{{ z.name }}"
+         style="color:#1da1f2; text-decoration:none;">
+         View Records
+      </a>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% endblock %}

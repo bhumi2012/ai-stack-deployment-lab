@@ -1,0 +1,162 @@
+body { margin: 0; background: #15202b; color: #f1f1f1; font-family: 'Segoe UI', sans-serif; }
+.top-nav { height: 60px; background: #212f3d; display: flex; align-items: center; padding: 0 20px; justify-content: space-between; border-bottom: 1px solid #38444d; }
+.wrapper { display: flex; height: calc(100vh - 60px); }
+
+/* Sidebar */
+.sidebar { width: 250px; background: #192734; padding: 20px; border-right: 1px solid #38444d; }
+.sidebar h3 { color: #8899a6; font-size: 14px; text-transform: uppercase; }
+.sidebar ul { list-style: none; padding: 0; }
+.sidebar li a { color: #1da1f2; text-decoration: none; display: block; padding: 10px 0; border-bottom: 1px solid #38444d; }
+
+/* Content Area */
+.content-area { flex: 1; padding: 40px; overflow-y: auto; }
+code { background: #2f3336; padding: 2px 5px; border-radius: 4px; color: #ffa500; }
+pre { background: #000; padding: 15px; border-radius: 8px; border-left: 4px solid #1da1f2; overflow-x: auto; }
+
+/* Sidebar Submenu */
+.submenu { list-style: none; padding-left: 20px; display: none; }
+.dropdown:hover .submenu { display: block; }
+.dropdown-title { cursor: pointer; color: #1da1f2; display: block; padding: 10px 0; }
+
+/* Dashboard Table */
+.docker-table { width: 100%; border-collapse: collapse; background: #192734; border-radius: 8px; }
+.docker-table th { background: #212f3d; padding: 15px; text-align: left; border-bottom: 2px solid #38444d; }
+.docker-table td { padding: 15px; border-bottom: 1px solid #38444d; }
+
+/* Status Pills */
+/* General Pill Styling */
+.status-pill {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white; /* Ensures text is visible on dark backgrounds */
+}
+
+/* Color logic based on status */
+.running { background-color: #10b981; } /* Green */
+.stopped { background-color: #ef4444; } /* Red */
+.exited  { background-color: #6f6f6f; } /* Gray */
+
+/* Action Buttons */
+.action-btn { background: none; border: none; color: #1da1f2; cursor: pointer; font-size: 18px; }
+.action-btn.delete { color: #f43f5e; }
+
+/* Sidebar Dropdown Styling */
+.submenu { list-style: none; padding-left: 15px; display: none; }
+.dropdown:hover .submenu { display: block; }
+.dropdown-title { cursor: pointer; color: #1da1f2; display: block; padding: 10px 0; }
+
+/* Dashboard Styling */
+.dashboard-table { width: 100%; border-collapse: collapse; background: #192734; }
+.dashboard-table th { background: #212f3d; padding: 12px; text-align: left; }
+.dashboard-table td { padding: 12px; border-bottom: 1px solid #38444d; }
+.status.running { color: #10b981; }
+.status.stopped, .status.exited { color: #ef4444; }
+.tag { background: #2f3336; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+
+/* Hide submenu by default */
+.submenu {
+    display: none;
+    list-style: none;
+    padding-left: 20px;
+    background-color: #192734;
+}
+
+/* Show submenu on hover */
+.dropdown:hover .submenu {
+    display: block;
+}
+
+.dropdown-title {
+    cursor: pointer;
+    color: #1da1f2;
+    padding: 10px 0;
+    display: block;
+    font-weight: normal;
+    border-bottom: 1px solid #38444d;
+}
+
+.submenu li a {
+    font-size: 14px;
+    color: #8899a6;
+    padding: 5px 0;
+}
+
+/* Color logic based on status */
+.running { background-color: #10b981; } /* Green */
+.stopped { background-color: #ef4444; } /* Red */
+.exited  { background-color: #6f6f6f; } /* Gray */
+
+.chat-window {
+    height: 500px; /* Fixed height for the chat area */
+    background: #192734;
+    border: 1px solid #38444d;
+    padding: 20px;
+    overflow-y: auto; /* Standard vertical scroll */
+    overflow-x: hidden; /* Prevent horizontal shifting */
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Make the scrollbar look thin and modern to match your theme */
+.chat-window::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-window::-webkit-scrollbar-thumb {
+    background-color: #38444d;
+    border-radius: 10px;
+}
+
+.bot-msg { color: #1da1f2; margin-bottom: 15px; }
+.model-badge {
+    background: #2f3336;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    margin-bottom: 15px;
+    display: inline-block;
+}
+
+.input-area input {
+    width: 80%;
+    padding: 10px;
+    background: #212f3d;
+    border: none;
+    color: white;
+}
+
+.spinner {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #38444d;
+    border-radius: 50%;
+    border-top-color: #1da1f2;
+    animation: spin 1s ease-in-out infinite;
+    margin-left: 5px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* This ensures the AI dropdown matches the Docker one */
+.dropdown-title {
+    cursor: pointer;
+    color: #1da1f2;
+    padding: 10px 0;
+    display: block;
+    font-weight: normal; 
+}
+
+.submenu li a {
+    font-size: 14px;
+    color: #8899a6;
+    padding: 5px 0;
+    border-bottom: none; /* Keeps the inside of the menu clean */
+}
+
